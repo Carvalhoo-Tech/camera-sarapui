@@ -29,7 +29,7 @@ data anterior à publicação → mostra "publicada em".
 ## Visual
 - Paleta do brasão: verde do escudo, dourado da cruz (só sobre fundo escuro; `--ouro-txt` sobre papel),
   azul das flores-de-lis nos links. Fraunces (títulos) + Public Sans (texto). Ondas do rio do brasão
-  como assinatura (abertura e rodapé); fundo da abertura = brasão grande em cinza a 7% atrás do card da sessão (14/12, pedido do Gabriel; antes eram flores-de-lis repetidas). Verde mantido: fundo claro apagaria o texto branco.
+  como assinatura (abertura e rodapé); fundo da abertura = brasão grande em cinza a 7% atrás do TÍTULO, no PC e no celular (14/12, pedido do Gabriel; atrás do card da sessão ficava escondido; antes eram flores-de-lis repetidas). Verde mantido: fundo claro apagaria o texto branco.
 - Institucional: sem cena presa, sem cursor, sem loader. Interativo = sessão em destaque (conta até
   o número, status "realizada há X dias"/contagem regressiva/"acontecendo agora"), pauta legível num painel,
   vereadores com painel, "Como uma lei nasce" com linha presa à rolagem, busca instantânea.

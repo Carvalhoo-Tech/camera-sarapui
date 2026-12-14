@@ -518,8 +518,9 @@ html[data-tema="escuro"] .busca-ic { stroke: var(--verde-txt); }
 
 /* ===== brasão grande e bem fraquinho no fundo da abertura (14/12, pedido do Gabriel; no lugar das flores-de-lis) =====
    Em cinza claro (filtro numa imagem parada: desenha uma vez, não pesa) pra não sujar o verde com as cores do brasão. */
-.abertura::after { opacity: .07; inset: -4% 0 auto auto; left: auto; width: min(64vw, 900px); height: 108%;
-  background: url("../assets/brasao.webp") 62% 50% / contain no-repeat; filter: grayscale(1) brightness(2.2); }
+.abertura::after { /* atrás do título, como no celular (atrás do card ficava escondido) */
+  opacity: .07; inset: 0 auto auto 0; width: 58%; height: 100%;
+  background: url("../assets/brasao.webp") 50% 45% / auto min(92%, 760px) no-repeat; filter: grayscale(1) brightness(2.2); }
 @media (max-width: 900px) {
   .abertura::after { inset: 0 auto auto 50%; width: min(120vw, 620px); height: min(120vw, 620px); transform: translateX(-50%); opacity: .06; }
 }

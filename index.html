@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Câmara Municipal de Sarapuí · prévia do novo site</title>
+  <meta name="description" content="Pautas, leis, vereadores e transparência da Câmara Municipal de Sarapuí/SP.">
+  <meta name="theme-color" content="#0B2E1F">
+  <link rel="icon" href="assets/brasao.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css?v=10">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="faixa-previa" role="note">Prévia do novo site · em avaliação · o site oficial continua no ar</div>
+
+  <header class="topo" id="topo">
+    <div class="topo-in">
+      <a class="marca" href="#conteudo" aria-label="Câmara Municipal de Sarapuí, início">
+        <img src="assets/brasao.webp" alt="" width="44" height="43">
+        <span class="marca-txt"><small>Câmara Municipal de</small><strong>Sarapuí</strong></span>
+      </a>
+
+      <nav class="menu" id="menu" aria-label="Principal">
+        <a href="#sessoes">Sessões</a>
+        <a href="#vereadores">Vereadores</a>
+        <a href="#leis">Leis</a>
+        <a href="#transparencia">Transparência</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <div class="topo-acoes">
+        <div class="acess" role="group" aria-label="Acessibilidade">
+          <button type="button" data-fonte="-1" aria-label="Diminuir letra">A−</button>
+          <button type="button" data-fonte="1" aria-label="Aumentar letra">A+</button>
+          <button type="button" id="btn-contraste" aria-pressed="false" aria-label="Alto contraste">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <button type="button" class="btn-menu" id="btn-menu" aria-expanded="false" aria-controls="menu">
+          <span class="btn-menu-ic" aria-hidden="true"><i></i><i></i></span><span class="btn-menu-txt">Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- ABERTURA -->
+    <section class="abertura" aria-labelledby="ab-titulo">
+      <div class="ab-grade">
+        <div class="ab-texto">
+          <p class="selo"><span class="selo-ponto" aria-hidden="true"></span>Poder Legislativo · Sarapuí/SP</p>
+          <h1 id="ab-titulo" class="ab-titulo">
+            <span class="ln"><span>O que se decide aqui,</span></span>
+            <span class="ln"><em>você acompanha</em></span>
+            <span class="ln"><em>daqui.</em></span>
+          </h1>
+          <p class="ab-sub">Pautas, leis, vereadores e contas públicas da Câmara, num lugar só e fácil de achar.</p>
+
+          <div class="busca" id="busca">
+            <label for="busca-campo" class="sr">Buscar no site</label>
+            <svg class="busca-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="busca-campo" type="search" autocomplete="off" placeholder="Buscar lei, pauta, vereador…"
+                   role="combobox" aria-expanded="false" aria-controls="busca-lista" aria-autocomplete="list">
+            <ul id="busca-lista" class="busca-lista" role="listbox" hidden></ul>
+          </div>
+          <div class="atalhos" aria-label="Atalhos">
+            <button type="button" data-busca="pauta">Pautas</button>
+            <button type="button" data-busca="lei orgânica">Lei Orgânica</button>
+            <button type="button" data-busca="vereador">Vereadores</button>
+            <a href="https://transparencia.camarasarapui.sp.gov.br/home" target="_blank" rel="noopener">Transparência ↗</a>
+          </div>
+        </div>
+
+        <aside class="sessao" id="sessao" aria-live="polite">
+          <div class="sessao-esq">
+            <p class="sessao-rot" id="sessao-rot">Sessão mais recente</p>
+            <p class="sessao-num" aria-hidden="true"><span id="sessao-num">··</span><sup>ª</sup></p>
+            <p class="sessao-tipo" id="sessao-tipo">Sessão Ordinária</p>
+          </div>
+          <div class="sessao-dir">
+            <p class="sessao-data" id="sessao-data">Carregando a pauta…</p>
+            <p class="sessao-status" id="sessao-status"></p>
+            <ul class="resumo" id="sessao-resumo"></ul>
+            <p class="sessao-destaque" id="sessao-destaque"></p>
+            <div class="sessao-btns">
+              <button type="button" class="btn btn-ouro" id="sessao-abrir" disabled>Ler a pauta</button>
+              <a class="btn btn-linha" href="http://www.camarasarapui.sp.gov.br/sessoes-2/ao-vivo/" target="_blank" rel="noopener">Assistir às sessões</a>
+            </div>
+          </div>
+          <p class="fonte" id="fonte-dados"></p>
+        </aside>
+      </div>
+
+      <div class="ondas" aria-hidden="true">
+        <svg class="onda onda-1" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30 C 180 0 360 0 540 30 S 900 60 1080 30 S 1260 0 1440 30 V60 H0Z"/></svg>
+        <svg class="onda onda-2" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 38 C 180 14 360 14 540 38 S 900 62 1080 38 S 1260 14 1440 38 V60 H0Z"/></svg>
+      </div>
+    </section>
+
+    <!-- PAUTAS -->
+    <section class="sec pautas" id="sessoes" aria-labelledby="pt-titulo">
+      <div class="sec-cab">
+        <p class="kicker">Sessões</p>
+        <h2 id="pt-titulo" class="sec-tit">Pautas das sessões</h2>
+        <p class="sec-sub">Tudo o que vai ser lido e votado, explicado em português claro. Toque numa pauta para ler aqui mesmo.</p>
+      </div>
+      <div class="carrossel">
+        <button type="button" class="seta seta-esq" data-dir="-1" aria-label="Pautas mais novas">‹</button>
+        <ol class="trilho" id="trilho" tabindex="0" aria-label="Pautas"></ol>
+        <button type="button" class="seta seta-dir" data-dir="1" aria-label="Pautas mais antigas">›</button>
+      </div>
+      <div class="pautas-links">
+        <a href="http://www.camarasarapui.sp.gov.br/sessoes-2/votacoes-dos-projetos/" target="_blank" rel="noopener">Votações dos projetos ↗</a>
+        <a href="http://www.camarasarapui.sp.gov.br/sessoes-2/presenca-dos-vereadores/" target="_blank" rel="noopener">Presença dos vereadores ↗</a>
+        <a href="http://www.camarasarapui.sp.gov.br/sessoes-2/gravadas/" target="_blank" rel="noopener">Sessões gravadas ↗</a>
+      </div>
+    </section>
+
+    <!-- VEREADORES -->
+    <section class="sec vereadores" id="vereadores" aria-labelledby="vr-titulo">
+      <div class="sec-cab">
+        <p class="kicker">Legislatura 2025–2028</p>
+        <h2 id="vr-titulo" class="sec-tit">Os 9 vereadores</h2>
+        <p class="sec-sub">Abra o perfil para ver partido, profissão e o que cada um apresentou.</p>
+      </div>
+      <ul class="vr-grade" id="vr-grade"></ul>
+    </section>
+
+    <!-- COMO UMA LEI NASCE -->
+    <section class="sec lei" id="leis" aria-labelledby="lei-titulo">
+      <div class="sec-cab">
+        <p class="kicker">Leis</p>
+        <h2 id="lei-titulo" class="sec-tit">Como uma lei nasce</h2>
+        <p class="sec-sub">Do papel até virar regra na cidade, em cinco passos (resumo simplificado; o caminho completo está no Regimento Interno).</p>
+      </div>
+      <div class="passos-wrap" id="passos-wrap" style="--prog:0">
+        <span class="passos-linha" aria-hidden="true"><span></span></span>
+        <ol class="passos" id="passos"></ol>
+      </div>
+      <div class="lei-acervo">
+        <p class="lei-acervo-tit">Consultar as leis da cidade</p>
+        <ul class="lei-links" id="lei-links"></ul>
+      </div>
+    </section>
+
+    <!-- TRANSPARÊNCIA -->
+    <section class="sec transp" id="transparencia" aria-labelledby="tr-titulo">
+      <div class="sec-cab">
+        <p class="kicker">Transparência e atendimento</p>
+        <h2 id="tr-titulo" class="sec-tit">O dinheiro público, às claras</h2>
+      </div>
+      <ul class="tr-grade" id="tr-grade"></ul>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="rodape" id="contato">
+    <div class="ondas ondas-rod" aria-hidden="true">
+      <svg class="onda onda-1" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30 C 180 0 360 0 540 30 S 900 60 1080 30 S 1260 0 1440 30 V60 H0Z"/></svg>
+    </div>
+    <div class="rod-in">
+      <div class="rod-marca">
+        <img src="assets/brasao.webp" alt="Brasão de Sarapuí" width="96" height="94" loading="lazy">
+        <div>
+          <p class="rod-nome">Câmara Municipal de Sarapuí</p>
+          <p class="rod-lema">Fide, labor et spes</p>
+        </div>
+      </div>
+      <dl class="rod-info" id="rod-info"></dl>
+    </div>
+    <p class="rod-fim">Prévia do novo site da Câmara Municipal de Sarapuí. Conteúdo puxado do site oficial.</p>
+  </footer>
+
+  <!-- PAINEL (pauta / vereador) -->
+  <dialog class="painel" id="painel" aria-labelledby="painel-tit">
+    <div class="painel-caixa">
+      <button type="button" class="painel-x" id="painel-x" aria-label="Fechar">×</button>
+      <div class="painel-corpo" id="painel-corpo"></div>
+    </div>
+  </dialog>
+
+  <script src="dados/pautas-reserva.js?v=10"></script>
+  <script src="js/dados.js?v=10"></script>
+  <script src="js/pauta.js?v=10"></script>
+  <script src="js/main.js?v=10"></script>
+</body>
+</html>

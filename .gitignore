@@ -1,0 +1,7 @@
+# Lixo do sistema
+.DS_Store
+node_modules/
+# Rascunhos, prints e originais ficam fora (padrão Carvalho Tech)
+rascunhos/
+prints/
+ia-original/

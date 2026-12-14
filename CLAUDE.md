@@ -15,6 +15,9 @@ Prévia da página inicial (14/12/2026) pra o Gabriel mostrar ao presidente da C
   WordPress http. Saídas: a Câmara liga o HTTPS na hospedagem (melhor) ou uma ponte (função Vercel).
   Enquanto isso, `dados/pautas-reserva.js` é a cópia de reserva (gerada em 14/12/2026).
 - Portal da Transparência (transparencia.camarasarapui...) é de outro fornecedor: só link.
+- **A API deles leva ~1 s** (o WordPress 4.8 demora pra montar a resposta). Não esperar: mostrar NA HORA a
+  última cópia (localStorage `cms-pautas` da visita anterior, ou `dados/pautas-reserva.js`) e trocar pela
+  ao vivo quando chegar, sem mudar a altura do card (14/12: "por que demora a ficar maior?").
 
 ## Pautas (js/pauta.js)
 Texto colado do Word: `<p>` com número em `<strong>`, `<ol start>`, tabelas com "Nº ... – vereador".
@@ -26,7 +29,7 @@ data anterior à publicação → mostra "publicada em".
 ## Visual
 - Paleta do brasão: verde do escudo, dourado da cruz (só sobre fundo escuro; `--ouro-txt` sobre papel),
   azul das flores-de-lis nos links. Fraunces (títulos) + Public Sans (texto). Ondas do rio do brasão
-  como assinatura (abertura e rodapé); flores-de-lis apagadas no fundo da abertura.
+  como assinatura (abertura e rodapé); fundo da abertura = brasão grande em cinza a 7% atrás do card da sessão (14/12, pedido do Gabriel; antes eram flores-de-lis repetidas). Verde mantido: fundo claro apagaria o texto branco.
 - Institucional: sem cena presa, sem cursor, sem loader. Interativo = sessão em destaque (conta até
   o número, status "realizada há X dias"/contagem regressiva/"acontecendo agora"), pauta legível num painel,
   vereadores com painel, "Como uma lei nasce" com linha presa à rolagem, busca instantânea.
@@ -46,7 +49,18 @@ data anterior à publicação → mostra "publicada em".
   O navegador de teste esconde as barras e não mostra isso: medir `scrollWidth` × `clientWidth` do dialog.
   Entrada do painel: só 40px + esmaecer, em camada própria (`will-change`, `translate3d`). Deslizar os
   640px inteiros fazia a foto "tremer" no Firefox do Gabriel durante a entrada (14/12; o teste automático,
-  mesmo com janela real, não mostra: confirmar com ele). Faixa amarela "Prévia do novo site" no topo: não confundir com o oficial.
+  mesmo com janela real, não mostra: confirmar com ele).
+- **Perfil e pauta em TELA CHEIA** (14/12, "não ficar aparecendo a tela de trás"): painel 100% da tela,
+  fundo do backdrop = `--papel`, barra verde fixa em cima com "← Voltar" e ×; conteúdo centralizado (máx.
+  920px), no vereador foto à esquerda e dados à direita (`.pv-grade`; empilha ≤640px). Abrir faz
+  `history.pushState`: o voltar do celular/navegador FECHA o painel em vez de sair do site. Entrada 16px + fade.
+- **Bandeiras nos idiomas** (14/12): SVG desenhado no `main.js` (`BANDEIRA`), não emoji (no Windows a
+  bandeira-emoji vira "BR"). Botão do topo: bandeira + código (o globo saiu).
+- **Pautas: 6 + "Ver mais"** (14/12, "se ficar indo muito pro lado coloque um ver mais"): o carrossel
+  mostra 6 e termina no card tracejado "Ver mais pautas" (+6 por toque). Acabou o que veio, busca a próxima
+  página da API (`&page=N`, total no cabeçalho `X-WP-TotalPages`); no fim, "Todas as pautas" → busca
+  `?s=pauta` do site oficial (não existe categoria de pautas: tudo é `noticia`).
+- Faixa amarela "Prévia do novo site" no topo: não confundir com o oficial.
 - Não publicar como artifact/Vercel aberto: imita órgão público real. Mostrar local.
 
 ## Conferências da skill (14/12/2026)
@@ -55,6 +69,10 @@ data anterior à publicação → mostra "publicada em".
   no título. Vereadores no computador: foto quadrada de no máximo 205px (5 + 4 cabem em 900px).
 - varredura-telas: sem tela vazia nem trecho preso. auditoria-contraste: só falsos alarmes (texto
   #1D1600 sobre dourado #E9C84A = 10,3:1; o script erra em pílula e em letra pequena).
+- **Larguras do meio** (14/12, o Gabriel diminuiu a janela e o card da sessão espremeu): testar também
+  1100, 1000, 900, 820, 700 e 560px. Regras: topo 901–1100 sem A−/A+ e com menos espaço (passava até
+  67px); card da sessão 901–1180 com número em cima; vereadores 561–900 em 3 × 3; transparência em
+  2 colunas com o último card na linha inteira; `.btn` sem quebrar linha.
 - Testar também no Firefox (o Gabriel usa): `.vr-foto` era `span` inline e lá as etiquetas da Mesa
   caíam no vereador errado. Hoje é `display: block`.
 

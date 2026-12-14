@@ -32,6 +32,12 @@
 
   /* ---------- idioma: Google Tradutor, só carrega quando a pessoa escolhe outro idioma ---------- */
   const IDIOMAS = [['pt', 'Português'], ['en', 'English'], ['es', 'Español']];
+  const BANDEIRA = {
+    pt: '<rect width="30" height="20" fill="#009C3B"/><path d="M15 2.2 27.6 10 15 17.8 2.4 10z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.7" fill="#002776"/><path d="M10.5 9.1c3-.6 6.2-.1 8.9 1.4" stroke="#fff" stroke-width=".9" fill="none"/>',
+    en: '<rect width="30" height="20" fill="#B22234"/>' + [1, 3, 5, 7, 9, 11].map(i => `<rect y="${(i * 20 / 13).toFixed(2)}" width="30" height="${(20 / 13).toFixed(2)}" fill="#fff"/>`).join('') + '<rect width="13" height="10.77" fill="#3C3B6E"/>',
+    es: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+  };
+  const bandeira = c => `<svg class="bandeira" viewBox="0 0 30 20" aria-hidden="true">${BANDEIRA[c]}</svg>`;
   const lerIdioma = () => ((document.cookie.match(/(?:^|; )googtrans=\/pt\/(\w+)/) || [])[1]) || 'pt';
   let idioma = lerIdioma();
   function carregarTradutor() {
@@ -50,9 +56,9 @@
   }
   const btnI = $('#idioma-btn'), listaI = $('#idioma-lista');
   function montarIdioma() {
-    $('#idioma-atual').textContent = idioma.toUpperCase();
-    listaI.innerHTML = IDIOMAS.map(([c, n]) => `<li><button type="button" data-idioma="${c}" aria-current="${c === idioma}">${n}<small>${c.toUpperCase()}</small></button></li>`).join('');
-    $('#idioma-menu').innerHTML = IDIOMAS.map(([c]) => `<button type="button" data-idioma="${c}" aria-current="${c === idioma}">${c.toUpperCase()}</button>`).join('');
+    $('#idioma-atual').innerHTML = bandeira(idioma) + idioma.toUpperCase();
+    listaI.innerHTML = IDIOMAS.map(([c, n]) => `<li><button type="button" data-idioma="${c}" aria-current="${c === idioma}">${bandeira(c)}<span class="idioma-nome">${n}</span><small>${c.toUpperCase()}</small></button></li>`).join('');
+    $('#idioma-menu').innerHTML = IDIOMAS.map(([c]) => `<button type="button" data-idioma="${c}" aria-current="${c === idioma}">${bandeira(c)}${c.toUpperCase()}</button>`).join('');
     $$('[data-idioma]').forEach(b => b.onclick = () => trocarIdioma(b.dataset.idioma));
   }
   const fecharIdioma = () => { listaI.hidden = true; btnI.setAttribute('aria-expanded', 'false'); };
@@ -79,12 +85,13 @@
 
   /* ---------- painel (pauta / vereador) ---------- */
   const painel = $('#painel'), corpo = $('#painel-corpo');
-  let voltarFoco = null;
+  let voltarFoco = null, comHistorico = false;
   function abrirPainel(html) {
     voltarFoco = document.activeElement;
     const card = voltarFoco && voltarFoco.closest && voltarFoco.closest('.vr-btn, .pt-btn');
     if (card) card.classList.add('segura');
     corpo.innerHTML = html;
+    if (!painel.open) { history.pushState({ painel: true }, ''); comHistorico = true; }
     painel.showModal();
     document.body.classList.add('trava');
     painel.querySelector('.painel-caixa').scrollTop = 0;
@@ -92,11 +99,18 @@
   }
   function fecharPainel() {
     if (!painel.open) return;
+    if (comHistorico) { comHistorico = false; history.back(); return; }   // o popstate fecha
+    fecharDeVez();
+  }
+  function fecharDeVez() {
+    if (!painel.open) return;
     painel.classList.remove('aberto');
     const fim = () => { painel.close(); document.body.classList.remove('trava'); $$('.segura').forEach(c => c.classList.remove('segura')); voltarFoco && voltarFoco.focus({ preventScroll: true }); };
     calmo ? fim() : setTimeout(fim, 450);
   }
   $('#painel-x').addEventListener('click', fecharPainel);
+  $('#painel-voltar').addEventListener('click', fecharPainel);
+  addEventListener('popstate', () => { if (painel.open) { comHistorico = false; fecharDeVez(); } });
   painel.addEventListener('cancel', e => { e.preventDefault(); fecharPainel(); });
   painel.addEventListener('click', e => { if (e.target === painel) fecharPainel(); });
 
@@ -140,15 +154,17 @@
   }
   const abrirPauta = p => abrirPainel(pautaHTML(p));
 
-  async function buscarPautas() {
+  let paginaApi = 1, totalPaginas = 99;
+  async function buscarPautas(pagina = 1) {
     try {
       const ctl = new AbortController(); setTimeout(() => ctl.abort(), 7000);
-      const r = await fetch(CAMARA.api, { signal: ctl.signal });
+      const r = await fetch(CAMARA.api + (pagina > 1 ? '&page=' + pagina : ''), { signal: ctl.signal });
       if (!r.ok) throw new Error(r.status);
+      totalPaginas = +r.headers.get('X-WP-TotalPages') || totalPaginas;
       const t = await r.text();                     // o WordPress deles imprime um <style> antes do JSON
       return { posts: JSON.parse(t.slice(t.indexOf('['))), vivo: true };
     } catch (e) {
-      return { posts: window.PAUTAS_RESERVA || [], vivo: false };
+      return { posts: null, vivo: false };
     }
   }
 
@@ -177,23 +193,53 @@
     requestAnimationFrame(passo);
   }
 
-  function montarSessao(p, vivo) {
-    contar($('#sessao-num'), +p.num);
+  let timerStatus = null, numMostrado = null;
+  function montarSessao(p, fonte) {
+    if (numMostrado !== p.num) { contar($('#sessao-num'), +p.num); numMostrado = p.num; }
     $('#sessao-tipo').textContent = p.tipo;
     $('#sessao-data').textContent = p.data ? `${DIAS[p.data.getDay()]}, ${fmtData(p.data)} · ${fmtHora(p.data)}` : `Pauta publicada em ${fmtData(p.publicada)}`;
     $('#sessao-resumo').innerHTML = resumoHTML(p.resumo);
     const dq = p.destaque;
     $('#sessao-destaque').innerHTML = dq ? `${dq.acao === 'Votação' ? 'Em votação' : 'Na pauta'}: <strong>${esc(dq.ementa)}</strong>` : '';
-    status(p); setInterval(() => status(p), 30000);
+    status(p); clearInterval(timerStatus); timerStatus = setInterval(() => status(p), 30000);
     const b = $('#sessao-abrir'); b.disabled = false; b.onclick = () => abrirPauta(p);
     const f = $('#fonte-dados');
-    f.classList.toggle('reserva', !vivo);
-    f.innerHTML = vivo ? '<i></i>Ao vivo do site da Câmara: publicou lá, aparece aqui.' : '<i></i>Cópia de 14/12/2026 (o site da Câmara não respondeu agora).';
+    f.classList.toggle('reserva', fonte.tipo !== 'vivo');
+    f.innerHTML = '<i></i>' + fonte.texto;
   }
 
-  function montarTrilho() {
-    $('#trilho').innerHTML = PAUTAS.map((p, i) => `
-      <li class="pt-card rev" style="--i:${Math.min(i, 3)}">
+  /* Carrossel: 6 pautas e um card "Ver mais" no fim (não fica indo pro lado sem fim).
+     "Ver mais" mostra +6; acabou o que já veio, busca a próxima página do WordPress. */
+  let qtdPautas = 6, setasProntas = false;
+  function cardMais() {
+    if (qtdPautas < PAUTAS.length || paginaApi < totalPaginas) return `
+      <li class="pt-card pt-mais-li"><button type="button" class="pt-mais" id="pt-mais">
+        <span class="pt-mais-ic" aria-hidden="true">+</span>
+        <strong>Ver mais pautas</strong><span class="pt-mais-sub">Sessões anteriores</span></button></li>`;
+    return `<li class="pt-card pt-mais-li"><a class="pt-mais" href="http://www.camarasarapui.sp.gov.br/?s=pauta" target="_blank" rel="noopener">
+        <span class="pt-mais-ic" aria-hidden="true">↗</span><strong>Todas as pautas</strong><span class="pt-mais-sub">no site oficial da Câmara</span></a></li>`;
+  }
+  async function verMais(b) {
+    if (qtdPautas >= PAUTAS.length && paginaApi < totalPaginas) {
+      const sub = b.querySelector('.pt-mais-sub');
+      b.disabled = true; sub.textContent = 'Buscando no site da Câmara…';
+      const { posts, vivo } = await buscarPautas(paginaApi + 1);
+      if (!vivo) { b.disabled = false; sub.textContent = 'Não respondeu. Toque de novo'; return; }
+      paginaApi++;
+      const ja = new Set(PAUTAS.map(p => p.id));
+      const novas = normalizar(posts).filter(p => /pauta/i.test(p.title) && !ja.has(p.id)).map(Pauta.ler);
+      EXTRAS.push(...novas); PAUTAS = ordenar(PAUTAS.concat(novas));
+    }
+    const primeira = qtdPautas;
+    qtdPautas += 6;
+    montarTrilho(true);
+    const alvo = $(`#trilho [data-pauta="${primeira}"]`);
+    if (alvo) alvo.focus({ preventScroll: true });
+  }
+  function montarTrilho(manter) {
+    const t = $('#trilho'), x = t.scrollLeft;
+    t.innerHTML = PAUTAS.slice(0, qtdPautas).map((p, i) => `
+      <li class="pt-card${manter ? '' : ' rev'}" style="--i:${Math.min(i, 3)}">
         <button type="button" class="pt-btn" data-pauta="${i}">
           <span class="pt-topo">
             <span class="pt-num">${esc(p.num)}<sup>ª</sup></span>
@@ -203,15 +249,20 @@
           ${p.destaque ? `<span class="pt-ementa">${p.destaque.acao === 'Votação' ? 'Em votação' : 'Na pauta'}: <strong>${esc(p.destaque.ementa)}</strong></span>` : ''}
           <span class="pt-ler">Ler a pauta <span aria-hidden="true">→</span></span>
         </button>
-      </li>`).join('');
+      </li>`).join('') + cardMais();
     $$('[data-pauta]').forEach(b => b.addEventListener('click', () => abrirPauta(PAUTAS[+b.dataset.pauta])));
-    observarRev($$('#trilho .rev'));
+    const mais = $('#pt-mais');
+    if (mais) mais.addEventListener('click', () => verMais(mais));
+    if (manter) t.scrollLeft = x; else observarRev($$('#trilho .rev'));
     setasTrilho();
   }
 
+  let atualizarSetas = () => {};
   function setasTrilho() {
+    if (setasProntas) { atualizarSetas(); return; }
+    setasProntas = true;
     const t = $('#trilho'), esq = $('.seta-esq'), dir = $('.seta-dir');
-    const atualizar = () => { esq.disabled = t.scrollLeft < 8; dir.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 8; };
+    const atualizar = atualizarSetas = () => { esq.disabled = t.scrollLeft < 8; dir.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 8; };
     $$('.seta').forEach(s => s.onclick = () => t.scrollBy({ left: s.dataset.dir * t.clientWidth * .9, behavior: calmo ? 'auto' : 'smooth' }));
     t.addEventListener('scroll', atualizar, { passive: true }); addEventListener('resize', atualizar); atualizar();
   }
@@ -242,7 +293,9 @@
         <h2 id="painel-tit" translate="no">${esc(v.apelido)}</h2>
         <p translate="no">${esc(v.nome)}</p>
       </header>
+      <div class="pv-grade">
       <img class="pv-foto" src="assets/vereadores/${v.id}.webp" alt="Foto de ${esc(v.apelido)}">
+      <div class="pv-info">
       <dl class="pv-dl">
         <dt>Partido</dt><dd>${esc(v.partido)}</dd>
         <dt>Profissão</dt><dd>${esc(v.ocupacao)}</dd>
@@ -253,7 +306,8 @@
           <p class="pp-txt">${/indicac/i.test(n.t) ? 'Indicações' : /requerim/i.test(n.t) ? 'Requerimentos' : 'Proposições'} ${esc(n.s.split(/\s[–-]\s/)[0])}</p>
           <p class="pp-meta">${n.p.data ? fmtData(n.p.data) : ''}</p></div></li>`).join('')}
       </ul></section>` : ''}
-      <div class="pp-rod"><a class="btn btn-linha" href="${esc(v.url)}" target="_blank" rel="noopener">Página completa no site oficial ↗</a></div>`);
+      <div class="pp-rod"><a class="btn btn-linha" href="${esc(v.url)}" target="_blank" rel="noopener">Página completa no site oficial ↗</a></div>
+      </div></div>`);
   }
 
   /* ---------- como uma lei nasce (linha presa à rolagem: enche descendo, esvazia subindo) ---------- */
@@ -349,7 +403,7 @@
       else if (e.key === 'Escape') { lista.hidden = true; }
     });
     lista.addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) escolher(+li.dataset.i); });
-    document.addEventListener('click', e => { if (!e.target.closest('#busca')) lista.hidden = true; });
+    document.addEventListener('click', e => { if (!e.target.closest('#busca, [data-busca]')) lista.hidden = true; });
     $$('[data-busca]').forEach(b => b.addEventListener('click', () => { campo.value = b.dataset.busca; campo.focus(); mostrar(); }));
   }
 
@@ -371,12 +425,36 @@
   $$('.sec-cab').forEach(el => el.classList.add('rev'));
   observarRev($$('.rev'));
 
+  /* Pautas: o WordPress da Câmara leva ~1 s pra responder. Mostra na hora a última cópia (guardada no
+     navegador da visita anterior, ou a reserva que vem com o site) e troca pela ao vivo quando chegar. */
+  const txt = v => (v && typeof v === 'object' ? v.rendered : v) || '';   // API: {rendered}; cópia: texto
+  const normalizar = posts => posts.map(p => ({ id: p.id, date: p.date, link: p.link, title: txt(p.title), content: txt(p.content) }));
+  const assinatura = lista => lista.map(p => p.id + ':' + p.titulo + ':' + p.secoes.length).join('|');
+  const EXTRAS = [];                                  // pautas mais antigas trazidas pelo "Ver mais"
+  const ordenar = l => l.sort((a, b) => (b.data || b.publicada) - (a.data || a.publicada));
+  function mostrar(posts, fonte) {
+    let novas = normalizar(posts).filter(p => /pauta/i.test(p.title)).map(Pauta.ler);
+    if (!novas.length) return;
+    const ids = new Set(novas.map(p => p.id));
+    novas = ordenar(novas.concat(EXTRAS.filter(p => !ids.has(p.id))));
+    const mudou = assinatura(novas) !== assinatura(PAUTAS);
+    PAUTAS = novas;
+    montarSessao(PAUTAS[0], fonte);
+    if (mudou) montarTrilho($('#trilho').children.length > 0);
+  }
+  let copia = null;
+  try { copia = JSON.parse(localStorage.getItem('cms-pautas')); } catch (e) { /* cópia estragada: usa a reserva */ }
+  if (!copia || !Array.isArray(copia.posts)) copia = { em: '2026-12-14T12:00:00', posts: window.PAUTAS_RESERVA || [] };
+  const dataCopia = fmtData(new Date(copia.em));
+  mostrar(copia.posts, { tipo: 'copia', texto: 'Conferindo pautas novas no site da Câmara…' });
+
   buscarPautas().then(({ posts, vivo }) => {
-    const txt = v => (v && typeof v === 'object' ? v.rendered : v) || '';   // API: {rendered}; reserva: texto
-    PAUTAS = posts.map(p => ({ id: p.id, date: p.date, link: p.link, title: txt(p.title), content: txt(p.content) }))
-      .filter(p => /pauta/i.test(p.title)).map(Pauta.ler).sort((a, b) => (b.data || b.publicada) - (a.data || a.publicada));
-    if (!PAUTAS.length) { $('#sessao-data').textContent = 'Pautas indisponíveis no momento.'; return; }
-    montarSessao(PAUTAS[0], vivo);
-    montarTrilho();
+    if (!vivo) {
+      if (!PAUTAS.length) { $('#sessao-data').textContent = 'Pautas indisponíveis no momento.'; return; }
+      montarSessao(PAUTAS[0], { tipo: 'copia', texto: `Cópia de ${dataCopia}: o site da Câmara não respondeu agora.` });
+      return;
+    }
+    mostrar(posts, { tipo: 'vivo', texto: 'Ao vivo do site da Câmara: publicou lá, aparece aqui.' });
+    try { localStorage.setItem('cms-pautas', JSON.stringify({ em: new Date().toISOString(), posts: normalizar(posts) })); } catch (e) { /* sem espaço: segue sem guardar */ }
   });
 })();

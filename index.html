@@ -14,7 +14,7 @@
     (function () { var t = localStorage.getItem('cms-tema'); if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
       if (t === 'escuro') document.documentElement.dataset.tema = 'escuro'; })();
   </script>
-  <link rel="stylesheet" href="css/estilo.css?v=14">
+  <link rel="stylesheet" href="css/estilo.css?v=20">
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -80,12 +80,13 @@
                    role="combobox" aria-expanded="false" aria-controls="busca-lista" aria-autocomplete="list">
             <ul id="busca-lista" class="busca-lista" role="listbox" hidden></ul>
           </div>
-          <div class="atalhos" aria-label="Atalhos">
-            <button type="button" data-busca="pauta">Pautas</button>
-            <button type="button" data-busca="lei orgânica">Lei Orgânica</button>
-            <button type="button" data-busca="vereador">Vereadores</button>
+          <nav class="atalhos" aria-label="Ir direto">
+            <span class="atalhos-rot">Ir direto:</span>
+            <a href="#sessoes">Pautas</a>
+            <a href="#vereadores">Vereadores</a>
+            <a href="http://www.camarasarapui.sp.gov.br/leis/decretos-legislativos/" target="_blank" rel="noopener">Lei Orgânica ↗</a>
             <a href="https://transparencia.camarasarapui.sp.gov.br/home" target="_blank" rel="noopener">Transparência ↗</a>
-          </div>
+          </nav>
         </div>
 
         <aside class="sessao" id="sessao" aria-live="polite">
@@ -191,15 +192,18 @@
   <!-- PAINEL (pauta / vereador) -->
   <dialog class="painel" id="painel" aria-labelledby="painel-tit">
     <div class="painel-caixa">
-      <button type="button" class="painel-x" id="painel-x" aria-label="Fechar">×</button>
+      <div class="painel-barra">
+        <button type="button" class="painel-voltar" id="painel-voltar"><span aria-hidden="true">←</span> Voltar</button>
+        <button type="button" class="painel-x" id="painel-x" aria-label="Fechar">×</button>
+      </div>
       <div class="painel-corpo" id="painel-corpo"></div>
     </div>
   </dialog>
 
-  <script src="dados/pautas-reserva.js?v=14"></script>
-  <script src="js/dados.js?v=14"></script>
-  <script src="js/pauta.js?v=14"></script>
-  <script src="js/main.js?v=14"></script>
+  <script src="dados/pautas-reserva.js?v=20"></script>
+  <script src="js/dados.js?v=20"></script>
+  <script src="js/pauta.js?v=20"></script>
+  <script src="js/main.js?v=20"></script>
   <div id="gt-oculto" aria-hidden="true"></div>
 </body>
 </html>

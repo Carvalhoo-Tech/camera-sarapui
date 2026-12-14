@@ -52,7 +52,7 @@ data anterior à publicação → mostra "publicada em".
   mesmo com janela real, não mostra: confirmar com ele).
 - **Perfil e pauta em TELA CHEIA** (14/12, "não ficar aparecendo a tela de trás"): painel 100% da tela,
   fundo do backdrop = `--papel`, barra verde fixa em cima com "← Voltar" e ×; conteúdo centralizado (máx.
-  920px), no vereador foto à esquerda e dados à direita (`.pv-grade`; empilha ≤640px). Abrir faz
+  920px), no vereador foto à esquerda e dados à direita (`.pv-grade`; empilha ≤640px). No PC a foto é `sticky` (acompanha a rolagem): a lista "Nas pautas recentes" é longa e sobrava um vão embaixo da foto. Abrir faz
   `history.pushState`: o voltar do celular/navegador FECHA o painel em vez de sair do site. Entrada 16px + fade.
 - **Bandeiras nos idiomas** (14/12): SVG desenhado no `main.js` (`BANDEIRA`), não emoji (no Windows a
   bandeira-emoji vira "BR"). Botão do topo: bandeira + código (o globo saiu).

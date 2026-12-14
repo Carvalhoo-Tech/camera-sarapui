@@ -1,5 +1,7 @@
 # Site da Câmara Municipal de Sarapuí: resumo da conversa (14/12/2026)
 
+_Atualizado em 14/12/2026 com as mudanças da prévia (tema escuro, idiomas, tela cheia, "Ver mais", brasão)._
+
 O presidente da Câmara perguntou: "e se você fizesse o site da Câmara?". Este arquivo junta o que
 decidimos até agora. As decisões técnicas e de visual estão no `CLAUDE.md` desta pasta.
 
@@ -10,9 +12,14 @@ num banco (MySQL). O site novo só **lê** o que eles publicam, pela API do Word
 
 - **O que muda toda semana** (pautas, notícias, atas): o funcionário publica no painel do WordPress
   (`/wp-admin`), como já faz hoje, e aparece sozinho no site novo.
-- **O que muda pouco** (vereadores, telefone, horário): fica no nosso `js/dados.js`, e quando mudar a
-  gente atualiza (entra na manutenção).
+- **Corrigiu um erro lá?** Também muda sozinho: na próxima vez que alguém abrir o site, já vem corrigido.
+- **O que muda pouco** (vereadores, telefone, horário): na prévia está escrito no nosso `js/dados.js`.
+  No site de verdade isso também vai pro WordPress (páginas que eles editam), pra Câmara não depender
+  da gente quando um vereador ou telefone mudar.
 - Nada de Supabase, login ou backup de dados por nossa conta.
+
+**Resumindo pra explicar ao presidente:** a gente faz as páginas (visual, organização, busca); o
+conteúdo continua sendo deles, publicado no mesmo painel de hoje. Nada muda na rotina do funcionário.
 
 Testado ao vivo: a API funciona, libera leitura pra outros sites e tem 435 publicações e 90 páginas.
 
@@ -32,17 +39,30 @@ ponte nossa (função na Vercel) faz a leitura enquanto isso.
 ## 3. O que a prévia tem (só a página inicial)
 
 - Abertura com a sessão mais recente: número, data, "realizada há X dias" (ou contagem regressiva),
-  resumo em números e o projeto principal.
-- Busca instantânea (pautas, vereadores, leis, páginas).
-- Pautas legíveis num painel ("Leitura" e "Votação").
+  resumo em números e o projeto principal. Fundo verde com o **brasão grande e fraquinho** atrás do título.
+- **Pautas aparecem na hora:** o WordPress deles leva ~1 s pra responder, então a página mostra a última
+  cópia guardada e troca pela versão ao vivo quando chega ("Ao vivo do site da Câmara").
+- Busca instantânea (pautas, vereadores, leis, páginas) e atalhos "Ir direto" (Pautas, Vereadores, Lei
+  Orgânica, Transparência) logo embaixo.
+- Carrossel de pautas com as **6 mais recentes + "Ver mais pautas"** (busca as anteriores no WordPress;
+  no fim, link pra todas no site oficial).
+- Pauta e perfil de vereador abrem em **tela cheia**, com "← Voltar" no topo; o botão voltar do celular
+  fecha o perfil em vez de sair do site. No computador, a foto do vereador acompanha a rolagem.
 - Os 9 vereadores com "Ver perfil" (partido, profissão, o que apresentaram nas pautas).
 - "Como uma lei nasce" em 5 passos, com linha que enche conforme a rolagem.
-- Atalhos de transparência; acessibilidade (A−/A+, alto contraste); menu próprio no celular.
+- Acessibilidade: letra maior/menor (A−/A+), **tema escuro** (segue o celular da pessoa) e idiomas
+  **Português, English e Español** com bandeirinhas (tradução automática do Google, pode errar termos).
+- Funciona no celular, no notebook e nas larguras do meio (janela diminuída); menu próprio no celular.
 - Faixa amarela "Prévia do novo site", pra ninguém confundir com o oficial.
 
-**Abrir:** nesta pasta, rodar `python3 -m http.server 5197 --bind 127.0.0.1` e abrir
-http://127.0.0.1:5197. Pra abrir no celular (mesmo Wi-Fi): trocar `127.0.0.1` por `0.0.0.0` e acessar
-pelo IP do notebook.
+Conferido com as ferramentas da skill (abertura cabe na 1ª tela em 4 tamanhos, nenhuma tela vazia) e
+testado no Firefox e no Chrome.
+
+**Abrir no notebook:** nesta pasta, rodar `python3 -m http.server 5197 --bind 127.0.0.1` e abrir
+http://127.0.0.1:5197.
+**Abrir no celular** (mesmo Wi-Fi): rodar `python3 -m http.server 5198 --bind 0.0.0.0` e abrir no celular
+http://IP-DO-NOTEBOOK:5198 (o IP aparece com `hostname -I`; aqui era 192.168.1.102).
+**Código:** repositório `git@github.com:Carvalhoo-Tech/camera-sarapui.git` (deixar **privado**).
 **Não publicar na internet:** imita o site de um órgão público real. Mostrar só no notebook/celular.
 
 ## 4. Site inteiro: o que falta fazer
@@ -88,7 +108,8 @@ Públicas) e nos portais de transparência da região ("site institucional", "ma
 
 ## 7. Próximos passos
 
-- [ ] Mostrar a prévia ao presidente (no notebook) e ouvir o que ele achou.
+- [ ] Fazer o push pro GitHub (`git push -u origin main`), com o repositório privado.
+- [ ] Mostrar a prévia ao presidente (no notebook ou no celular) e ouvir o que ele achou.
 - [ ] Pesquisar preços de outras Câmaras (PNCP) antes de mandar o orçamento.
 - [ ] Ver CNPJ/MEI com o contador.
 - [ ] Se fechar: pedir acesso ao WordPress, ligar o HTTPS, criar a categoria "Pautas" e fazer os 6 modelos.

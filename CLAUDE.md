@@ -32,8 +32,21 @@ data anterior à publicação → mostra "publicada em".
   vereadores com painel, "Como uma lei nasce" com linha presa à rolagem, busca instantânea.
 - Impessoalidade (CF art. 37 §1º): vereadores em ordem alfabética, todos do mesmo tamanho; cargo da
   Mesa só como etiqueta pequena. Sem data de nascimento (dado pessoal desnecessário).
-- Acessibilidade: A−/A+ (some no celular), alto contraste (preto/amarelo), pular pro conteúdo,
-  prefers-reduced-motion. Faixa amarela "Prévia do novo site" no topo: não confundir com o oficial.
+- Acessibilidade: A−/A+ (some no celular), pular pro conteúdo, prefers-reduced-motion.
+- **Tema claro/escuro** (14/12, pedido do Gabriel): botão lua/sol no topo; segue o aparelho até a pessoa
+  escolher (salvo). Cores do escuro em `html[data-tema="escuro"]`. REPROVADO: alto contraste preto/amarelo
+  no lugar do tema escuro ("fica amarelo, nada a ver").
+- **Idioma** (14/12): PT/EN/ES no topo (no celular, dentro do menu). Google Tradutor carregado só quando
+  a pessoa escolhe outro idioma (cookie `googtrans`); barra do Google escondida. Nomes de vereadores,
+  partido e marca com `translate="no"`. Tradução automática erra (ex.: "Pautas" → "Guidelines").
+- **Painel sem tremer**: `scrollbar-gutter: stable` (travar a rolagem não desloca a página) e o card
+  clicado ganha `.segura` (fica levantado) até o painel fechar.
+  A causa principal era outra: o Firefox dá `overflow: auto` ao `<dialog>`; com o painel no limite da
+  moldura, a barra de rolagem aparecia e sumia sem parar. `.painel { overflow: hidden }` (só a caixa rola).
+  O navegador de teste esconde as barras e não mostra isso: medir `scrollWidth` × `clientWidth` do dialog.
+  Entrada do painel: só 40px + esmaecer, em camada própria (`will-change`, `translate3d`). Deslizar os
+  640px inteiros fazia a foto "tremer" no Firefox do Gabriel durante a entrada (14/12; o teste automático,
+  mesmo com janela real, não mostra: confirmar com ele). Faixa amarela "Prévia do novo site" no topo: não confundir com o oficial.
 - Não publicar como artifact/Vercel aberto: imita órgão público real. Mostrar local.
 
 ## Conferências da skill (14/12/2026)

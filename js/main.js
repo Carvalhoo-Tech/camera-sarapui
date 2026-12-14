@@ -20,10 +20,47 @@
   $$('[data-fonte]').forEach(b => b.addEventListener('click', () => {
     escala = Math.min(1.3, Math.max(.9, +(escala + b.dataset.fonte * .1).toFixed(2))); aplicarEscala();
   }));
-  const btnC = $('#btn-contraste');
-  const aplicarContraste = alto => { alto ? raiz.dataset.contraste = 'alto' : delete raiz.dataset.contraste; btnC.setAttribute('aria-pressed', alto); localStorage.setItem('cms-contraste', alto ? '1' : ''); };
-  if (localStorage.getItem('cms-contraste')) aplicarContraste(true);
-  btnC.addEventListener('click', () => aplicarContraste(!raiz.dataset.contraste));
+  // tema claro/escuro: segue o aparelho até a pessoa escolher (o <head> já aplicou antes de pintar)
+  const btnT = $('#btn-tema');
+  const marcarTema = () => { const e = raiz.dataset.tema === 'escuro'; btnT.setAttribute('aria-pressed', e); btnT.setAttribute('aria-label', e ? 'Tema claro' : 'Tema escuro'); };
+  marcarTema();
+  btnT.addEventListener('click', () => {
+    const escuro = raiz.dataset.tema !== 'escuro';
+    escuro ? raiz.dataset.tema = 'escuro' : delete raiz.dataset.tema;
+    localStorage.setItem('cms-tema', escuro ? 'escuro' : 'claro'); marcarTema();
+  });
+
+  /* ---------- idioma: Google Tradutor, só carrega quando a pessoa escolhe outro idioma ---------- */
+  const IDIOMAS = [['pt', 'Português'], ['en', 'English'], ['es', 'Español']];
+  const lerIdioma = () => ((document.cookie.match(/(?:^|; )googtrans=\/pt\/(\w+)/) || [])[1]) || 'pt';
+  let idioma = lerIdioma();
+  function carregarTradutor() {
+    if (window.__gtPedido) return; window.__gtPedido = true;
+    window.gtIniciar = () => new google.translate.TranslateElement({ pageLanguage: 'pt', includedLanguages: 'en,es', autoDisplay: false }, 'gt-oculto');
+    const sc = document.createElement('script'); sc.src = 'https://translate.google.com/translate_a/element.js?cb=gtIniciar'; document.body.appendChild(sc);
+  }
+  function trocarIdioma(l) {
+    if (l === idioma) return fecharIdioma();
+    const host = location.hostname, apagar = d => document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : '');
+    if (l === 'pt') { apagar(); apagar(host); apagar('.' + host); location.reload(); return; }
+    document.cookie = 'googtrans=/pt/' + l + '; path=/';
+    const combo = document.querySelector('.goog-te-combo');
+    if (combo) { combo.value = l; combo.dispatchEvent(new Event('change')); } else carregarTradutor();
+    idioma = l; montarIdioma(); fecharIdioma();
+  }
+  const btnI = $('#idioma-btn'), listaI = $('#idioma-lista');
+  function montarIdioma() {
+    $('#idioma-atual').textContent = idioma.toUpperCase();
+    listaI.innerHTML = IDIOMAS.map(([c, n]) => `<li><button type="button" data-idioma="${c}" aria-current="${c === idioma}">${n}<small>${c.toUpperCase()}</small></button></li>`).join('');
+    $('#idioma-menu').innerHTML = IDIOMAS.map(([c]) => `<button type="button" data-idioma="${c}" aria-current="${c === idioma}">${c.toUpperCase()}</button>`).join('');
+    $$('[data-idioma]').forEach(b => b.onclick = () => trocarIdioma(b.dataset.idioma));
+  }
+  const fecharIdioma = () => { listaI.hidden = true; btnI.setAttribute('aria-expanded', 'false'); };
+  btnI.addEventListener('click', e => { e.stopPropagation(); const abrir = listaI.hidden; listaI.hidden = !abrir; btnI.setAttribute('aria-expanded', abrir); });
+  document.addEventListener('click', e => { if (!e.target.closest('#idioma')) fecharIdioma(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !listaI.hidden) { fecharIdioma(); btnI.focus(); } });
+  montarIdioma();
+  if (idioma !== 'pt') carregarTradutor();   // já tinha escolhido outro idioma: traduz de novo ao abrir
 
   /* ---------- menu do celular ---------- */
   const menu = $('#menu'), btnMenu = $('#btn-menu');
@@ -45,6 +82,8 @@
   let voltarFoco = null;
   function abrirPainel(html) {
     voltarFoco = document.activeElement;
+    const card = voltarFoco && voltarFoco.closest && voltarFoco.closest('.vr-btn, .pt-btn');
+    if (card) card.classList.add('segura');
     corpo.innerHTML = html;
     painel.showModal();
     document.body.classList.add('trava');
@@ -54,7 +93,7 @@
   function fecharPainel() {
     if (!painel.open) return;
     painel.classList.remove('aberto');
-    const fim = () => { painel.close(); document.body.classList.remove('trava'); voltarFoco && voltarFoco.focus(); };
+    const fim = () => { painel.close(); document.body.classList.remove('trava'); $$('.segura').forEach(c => c.classList.remove('segura')); voltarFoco && voltarFoco.focus({ preventScroll: true }); };
     calmo ? fim() : setTimeout(fim, 450);
   }
   $('#painel-x').addEventListener('click', fecharPainel);
@@ -185,10 +224,10 @@
           <span class="vr-foto">
             <img src="assets/vereadores/${v.id}.webp" alt="" loading="lazy" width="600" height="800">
             ${v.mesa ? `<span class="vr-mesa">${esc(v.mesa)}</span>` : ''}
-            <span class="vr-partido">${esc(v.partido)}</span>
+            <span class="vr-partido" translate="no">${esc(v.partido)}</span>
           </span>
-          <span class="vr-nome">${esc(v.apelido)}</span>
-          <span class="vr-completo">${esc(v.nome)}</span>
+          <span class="vr-nome" translate="no">${esc(v.apelido)}</span>
+          <span class="vr-completo" translate="no">${esc(v.nome)}</span>
           <span class="vr-ver">Ver perfil <span aria-hidden="true">→</span></span>
         </button>
       </li>`).join('');
@@ -200,8 +239,8 @@
     abrirPainel(`
       <header class="pp-cab">
         <p class="sessao-rot">Vereador(a) · ${esc(v.partido)}${v.mesa ? ' · ' + esc(v.mesa) + ' da Mesa' : ''}</p>
-        <h2 id="painel-tit">${esc(v.apelido)}</h2>
-        <p>${esc(v.nome)}</p>
+        <h2 id="painel-tit" translate="no">${esc(v.apelido)}</h2>
+        <p translate="no">${esc(v.nome)}</p>
       </header>
       <img class="pv-foto" src="assets/vereadores/${v.id}.webp" alt="Foto de ${esc(v.apelido)}">
       <dl class="pv-dl">
